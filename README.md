@@ -98,4 +98,3 @@ Pan_Organ_AI_Dashboard/
 *This system is developed for experimental, decision-support, and educational purposes as part of an IBM internship project. All diagnostic impressions and therapeutic recommendations should be verified by a certified healthcare professional.*
 
 ---
-*Built with ❤️ for IBM Internship Project*
