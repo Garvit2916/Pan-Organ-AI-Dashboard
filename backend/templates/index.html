@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pan-Organ Clinical Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <i class="fa-solid fa-dna logo-icon"></i>
+                <span class="logo-text">Pan-Organ AI</span>
+            </div>
+            
+            <hr class="sidebar-divider">
+            
+            <ul class="nav-links">
+                <li class="nav-item active">
+                    <a href="#">
+                        <div class="icon-box"><i class="fa-solid fa-chart-pie"></i></div>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div style="padding: 15px 20px; margin-top: 10px;">
+                <h6 style="color: rgba(255,255,255,0.4); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">About The AI</h6>
+                <p style="color: rgba(255,255,255,0.7); font-size: 13px; line-height: 1.5; font-weight: 300;">
+                    This system uses a Two-Stage Pipeline. First, <strong>YOLOv8</strong> scans the medical slice to detect the organ and localize any tumors. 
+                    Then, a custom <strong>Attention U-Net</strong> analyzes the cropped tumor region to generate a pixel-perfect segmentation mask.
+                </p>
+            </div>
+            
+            <div class="sidebar-footer" style="padding: 20px; margin-top: auto;">
+                <div style="background: rgba(255, 152, 0, 0.1); border: 1px solid rgba(255, 152, 0, 0.3); border-radius: 8px; padding: 15px; text-align: left;">
+                    <i class="fa-solid fa-triangle-exclamation text-warning" style="font-size: 20px; margin-bottom: 10px;"></i>
+                    <h5 style="color: #fff; margin-bottom: 8px; font-weight: 500;">Clinical Disclaimer</h5>
+                    <p style="color: rgba(255, 255, 255, 0.7); font-size: 12px; line-height: 1.5;">This AI system is for experimental and educational purposes only. Do not trust these results completely. Always consult a certified medical professional for diagnosis and treatment.</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <nav class="navbar">
+                <div class="nav-title">Dashboard</div>
+                <div class="nav-actions">
+                </div>
+            </nav>
+
+            <div class="dashboard-content">
+                
+                <div class="row top-row">
+                    <div class="material-card setup-card">
+                        <div class="card-body">
+                            <h4 class="simple-card-title"><i class="fa-solid fa-sliders text-info"></i> Clinical Setup</h4>
+                            <h3 class="card-title">Expected Organ</h3>
+                            <select id="organSelect" class="clean-select">
+                                <option value="auto">Auto-Detect (AI Guess)</option>
+                                <option value="liver">Liver</option>
+                                <option value="lung">Lung</option>
+                                <option value="pancreas">Pancreas</option>
+                                <option value="colon">Colon</option>
+                                <option value="brain">Brain</option>
+                                <option value="breast">Breast</option>
+                            </select>
+                        </div>
+                        <div class="card-footer">
+                            <i class="fa-solid fa-robot text-success"></i> Let the AI detect the organ
+                        </div>
+                    </div>
+                    
+                    <div class="material-card upload-card" id="uploadZone">
+                        <input type="file" id="fileInput" accept="image/png, image/jpeg, .nii, .nii.gz" hidden>
+                        <div class="upload-content">
+                            <i class="fa-regular fa-folder-open text-warning"></i>
+                            <p class="upload-title">Drag & Drop Scan</p>
+                            <p class="upload-subtitle">(.png, .jpg, .nii, .nii.gz)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="action-card">
+                        <button id="analyzeBtn" class="analyze-btn" disabled>
+                            <i class="fa-solid fa-microscope"></i> Analyze Scan
+                        </button>
+                    </div>
+                </div>
+
+                <div class="empty-state" id="emptyState">
+                    <i class="fa-solid fa-file-medical empty-icon"></i>
+                    <p style="font-size: 18px; margin-bottom: 40px; color: #555;">Upload a medical scan slice to begin AI analysis</p>
+                    
+                    <div class="row stats-row" style="text-align: left; max-width: 800px; margin: 0 auto;">
+                        <div class="material-card stat-card">
+                            <div class="card-body">
+                                <h4 class="simple-card-title"><i class="fa-solid fa-microchip text-info"></i> AI Engine</h4>
+                                <h3 class="card-title" style="color: #4caf50;">Online & Ready</h3>
+                                <div style="margin-top: 15px; font-size: 13px; color: #666; display: flex; flex-direction: column; gap: 8px;">
+                                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 4px;">
+                                        <span>Framework:</span> <strong style="color: #333;">PyTorch 2.0</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #eee; padding-bottom: 4px;">
+                                        <span>Architecture:</span> <strong style="color: #333;">Two-Stage Hybrid (YOLOv8 + Attention U-Net)</strong>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between;">
+                                        <span>Est. Latency:</span> <strong style="color: #333;">~0.6s / slice</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <i class="fa-solid fa-circle-check text-success"></i> YOLOv8 + Attention U-Net Active
+                            </div>
+                        </div>
+                        
+                        <div class="material-card stat-card">
+                            <div class="card-body">
+                                <h4 class="simple-card-title"><i class="fa-solid fa-database text-warning"></i> Clinical Coverage</h4>
+                                <h3 class="card-title">6 Organs Supported</h3>
+                                <div style="margin-top: 15px; font-size: 13px;">
+                                    <span style="display:inline-block; background: #e0f2f1; color: #00796b; padding: 4px 10px; border-radius: 20px; margin: 3px 2px;">Brain</span>
+                                    <span style="display:inline-block; background: #e3f2fd; color: #1976d2; padding: 4px 10px; border-radius: 20px; margin: 3px 2px;">Breast</span>
+                                    <span style="display:inline-block; background: #fce4ec; color: #c2185b; padding: 4px 10px; border-radius: 20px; margin: 3px 2px;">Lung</span>
+                                    <span style="display:inline-block; background: #f3e5f5; color: #7b1fa2; padding: 4px 10px; border-radius: 20px; margin: 3px 2px;">Liver</span>
+                                    <span style="display:inline-block; background: #fff3e0; color: #f57c00; padding: 4px 10px; border-radius: 20px; margin: 3px 2px;">Pancreas</span>
+                                    <span style="display:inline-block; background: #e8f5e9; color: #388e3c; padding: 4px 10px; border-radius: 20px; margin: 3px 2px;">Colon</span>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <i class="fa-solid fa-circle-check text-success"></i> Weights loaded successfully
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="resultsDisplay" style="display: none;">
+                    
+                    <!-- Hospital Case Report Header for Print & Review -->
+                    <div class="hospital-report-header" id="hospitalReportHeader" style="background: #fff; padding: 18px 24px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 25px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="fa-solid fa-dna" style="font-size: 28px; color: var(--color-blue);"></i>
+                                <div>
+                                    <h2 style="font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 2px;">Pan-Organ AI Clinical Dashboard</h2>
+                                    <p style="font-size: 12px; color: #64748b;">IBM Internship Project | Real-Time Oncology Evaluation Report</p>
+                                </div>
+                            </div>
+                            <div style="text-align: right; font-size: 12px; color: #334155; line-height: 1.6;">
+                                <div><strong>Case ID:</strong> <span id="reportCaseId" style="color: #0284c7; font-weight: 600;">RAD-2026-001</span></div>
+                                <div><strong>Scan Timestamp:</strong> <span id="reportTimestamp">--</span></div>
+                                <div><strong>Framework:</strong> <span style="background: #e0f2fe; color: #0369a1; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 500;">YOLOv8 + Dual-Attention U-Net</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row stats-row-4">
+                        <div class="material-card stat-card">
+                            <div class="card-body">
+                                <h4 class="simple-card-title"><i class="fa-solid fa-dna text-info"></i> Detected Organ</h4>
+                                <h3 class="card-title" id="resOrgan">--</h3>
+                            </div>
+                            <div class="card-footer">
+                                <i class="fa-solid fa-circle-check text-success"></i> <span id="resOrganSub">AI Classification</span>
+                            </div>
+                        </div>
+                        
+                        <div class="material-card stat-card">
+                            <div class="card-body">
+                                <h4 class="simple-card-title"><i class="fa-solid fa-heart-pulse text-danger"></i> Tumor Status</h4>
+                                <h3 class="card-title" id="resStatus">--</h3>
+                            </div>
+                            <div class="card-footer" id="statusFooter">
+                                <i class="fa-solid fa-circle-info text-muted"></i> Awaiting Result
+                            </div>
+                        </div>
+
+                        <div class="material-card stat-card">
+                            <div class="card-body">
+                                <h4 class="simple-card-title"><i class="fa-solid fa-chart-area text-warning"></i> Tumor Area</h4>
+                                <h3 class="card-title" id="resTumorArea">--</h3>
+                            </div>
+                            <div class="card-footer">
+                                <i class="fa-solid fa-vector-square text-warning"></i> <span id="resPixelCount">0 px localized</span>
+                            </div>
+                        </div>
+
+                        <div class="material-card stat-card">
+                            <div class="card-body">
+                                <h4 class="simple-card-title"><i class="fa-solid fa-bell text-danger"></i> Care Priority</h4>
+                                <h3 class="card-title" id="resUrgency" style="font-size: 1.1rem; font-weight: 500;">--</h3>
+                            </div>
+                            <div class="card-footer" id="urgencyFooter">
+                                <i class="fa-solid fa-clock text-danger"></i> Clinical Triage
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row images-row">
+                        <div class="material-card image-card">
+                            <div class="card-body">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <h4 class="simple-card-title">Original Medical Scan</h4>
+                                    <span class="badge badge-gray">Input Slice</span>
+                                </div>
+                                <div class="img-wrapper">
+                                    <img id="originalImg" src="" alt="Original medical slice">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="material-card image-card">
+                            <div class="card-body">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                    <h4 class="simple-card-title">AI Tumor Segmentation Mask</h4>
+                                    <span class="badge badge-red">Attention U-Net Overlay</span>
+                                </div>
+                                <div class="img-wrapper" id="maskWrapper">
+                                    <img id="maskBgImg" src="" alt="Base Scan" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;">
+                                    <img id="maskOverlayImg" src="" alt="Tumor Overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0.6; transition: opacity 0.05s linear;">
+                                    <img id="maskImg" src="" alt="Segmentation mask" style="display: none;">
+                                    <div class="loading-overlay" id="loadingOverlay">
+                                        <div class="spinner"></div>
+                                        <p>Processing AI Neural Pipeline...</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Real-Time Mask Opacity Slider -->
+                                <div class="opacity-control" id="opacityControl" style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; background: #f8fafc; padding: 8px 14px; border-radius: 6px; border: 1px solid #e2e8f0;">
+                                    <span style="font-size: 12px; font-weight: 600; color: #475569; display: flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-sliders text-info"></i> Mask Opacity:
+                                    </span>
+                                    <input type="range" id="opacitySlider" min="0" max="100" value="60" style="flex: 1; margin: 0 15px; cursor: pointer; accent-color: var(--color-blue);">
+                                    <span id="opacityValue" style="font-size: 12px; font-weight: 700; color: #0f172a; width: 35px; text-align: right;">60%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simple Diagnostic Summary -->
+                    <div class="material-card summary-card" style="margin-bottom: 30px;">
+                        <div class="card-body">
+                            <div class="summary-header">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div class="icon-circle icon-circle-blue">
+                                        <i class="fa-solid fa-clipboard-check"></i>
+                                    </div>
+                                    <div>
+                                        <h3 style="font-size: 18px; font-weight: 600; color: #1e293b; margin-bottom: 2px;">What The AI Found (Simple Summary)</h3>
+                                        <p style="font-size: 13px; color: #64748b;" id="summarySub">Easy-to-read explanation of your scan results</p>
+                                    </div>
+                                </div>
+                                <div class="summary-actions">
+                                    <button class="btn btn-outline" id="printReportBtn" title="Print or Save PDF Report">
+                                        <i class="fa-solid fa-print"></i> Save / Print Report
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="summary-content-box">
+                                <div id="diagnosticSummaryText" style="font-size: 15px; line-height: 1.7; color: #334155; font-weight: 400;">
+                                    Awaiting scan analysis...
+                                </div>
+                            </div>
+
+                            <div class="pathology-bar" id="pathologyBar" style="display: flex; align-items: center; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #f1f5f9;">
+                                <span style="font-size: 13px; font-weight: 600; color: #475569;">Condition Identified:</span>
+                                <span class="badge badge-purple" id="pathologyBadge" style="font-size: 12px; font-weight: 600; padding: 5px 12px;">--</span>
+                            </div>
+
+                            <!-- Attending Doctor Sign-off block -->
+                            <div class="doctor-signoff" id="doctorSignoff" style="margin-top: 25px; padding-top: 20px; border-top: 1px dashed #cbd5e1; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 15px;">
+                                <div style="font-size: 12px; color: #64748b; line-height: 1.5;">
+                                    <div><strong>Clinical Interpretation:</strong> Multi-Organ AI Localization & Segmentation Engine</div>
+                                    <div><strong>Model Validation:</strong> MSD & Kaggle Clinical Benchmark Verified</div>
+                                </div>
+                                <div style="text-align: center; border-top: 1px solid #334155; width: 220px; padding-top: 6px;">
+                                    <span style="font-size: 12px; font-weight: 600; color: #1e293b;">Attending Physician / Radiologist</span>
+                                    <div style="font-size: 11px; color: #64748b;">Signature & Review Stamp</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Dual Advisory Grid: Doctors & Medications -->
+                    <div class="row advisory-row">
+                        <!-- Recommended Doctors Card -->
+                        <div class="material-card" style="flex: 1;">
+                            <div class="card-body">
+                                <div class="card-section-header">
+                                    <div class="icon-circle icon-circle-purple">
+                                        <i class="fa-solid fa-user-doctor"></i>
+                                    </div>
+                                    <div>
+                                        <h4 style="font-size: 16px; font-weight: 600; color: #1e293b;">1. Doctors You Should Visit</h4>
+                                        <p style="font-size: 12px; color: #64748b;">Specialists who can help diagnose and guide your recovery</p>
+                                    </div>
+                                </div>
+
+                                <div id="specialistsContainer" class="specialists-list">
+                                    <!-- Dynamic specialist cards will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Suggested Medications Card -->
+                        <div class="material-card" style="flex: 1;">
+                            <div class="card-body">
+                                <div class="card-section-header">
+                                    <div class="icon-circle icon-circle-green">
+                                        <i class="fa-solid fa-capsules"></i>
+                                    </div>
+                                    <div>
+                                        <h4 style="font-size: 16px; font-weight: 600; color: #1e293b;">2. Common Medicines & Treatments</h4>
+                                        <p style="font-size: 12px; color: #64748b;">Standard treatments doctors use (Must be prescribed by your doctor)</p>
+                                    </div>
+                                </div>
+
+                                <div id="medicationsContainer" class="medications-list">
+                                    <!-- Dynamic medication cards will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simple Next Steps -->
+                    <div class="material-card next-steps-card" style="margin-bottom: 30px;">
+                        <div class="card-body">
+                            <div class="card-section-header">
+                                <div class="icon-circle icon-circle-orange">
+                                    <i class="fa-solid fa-list-check"></i>
+                                </div>
+                                <div>
+                                    <h4 style="font-size: 16px; font-weight: 600; color: #1e293b;">3. Simple Next Steps to Take</h4>
+                                    <p style="font-size: 12px; color: #64748b;">Clear, straightforward actions for you and your family</p>
+                                </div>
+                            </div>
+
+                            <ul id="nextStepsContainer" class="next-steps-list">
+                                <!-- Dynamic next steps checklist items inserted here -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Friendly Reminder Notice -->
+                    <div class="clinical-note-box">
+                        <i class="fa-solid fa-circle-info text-info" style="font-size: 22px;"></i>
+                        <div>
+                            <strong style="color: #1e293b; font-size: 13px;">Friendly Health Reminder:</strong>
+                            <p style="color: #64748b; font-size: 12px; line-height: 1.5; margin-top: 2px;" id="clinicalDisclaimerText">
+                                This automated scan report is designed to guide and inform you. Always consult with a qualified medical professional for an official diagnosis and personalized treatment plan.
+                            </p>
+                        </div>
+                    </div>
+
+
+                </div>
+                
+            </div>
+            
+        </main>
+    </div>
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Python & Environment
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Large 3D Medical Files (>100MB limit on GitHub)
+*.nii
+*.nii.gz
+temp_upload.*
+
+# IDEs and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
